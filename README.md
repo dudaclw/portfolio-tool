@@ -2,8 +2,23 @@
 
 App local para gerir projetos com backlog, sprints, capacidade da equipe e métricas (burndown e
 velocity). Roda inteiro no seu computador, sem login, sem contas e sem chamadas de rede em tempo de
-execução. Escopo, regras de negócio e marcos: [agent.md](agent.md). Decisões tomadas no caminho:
-[docs/decisoes.md](docs/decisoes.md).
+execução. Escopo, regras de negócio e marcos: [agent.md](agent.md).
+
+![Métricas de um projeto: progresso e burndown da sprint](docs/screenshot.png)
+
+## Stack
+
+Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · Recharts · Zod · Vitest · Playwright
+
+## Destaques
+
+- **Arquitetura em camadas:** regras de negócio em TypeScript puro (`src/dominio`), casos de uso
+  com portas (`src/aplicacao`) e infraestrutura plugável (`src/infra`), com a direção das
+  dependências garantida por regra de lint.
+- **API REST versionada** (`/api/v1`) com erros no padrão `application/problem+json`.
+- **Mais de 400 testes** de unidade e integração, além de um roteiro de aceite de ponta a ponta no
+  navegador.
+- **Dados locais e seguros:** gravação atômica num arquivo JSON, servidor só em `127.0.0.1`.
 
 ## Requisitos
 
@@ -86,7 +101,7 @@ src/infra/       repositórios (memória e arquivo JSON), relógio, container, d
 src/app/         páginas Next.js e rotas /api/v1
 src/componentes/ UI reutilizável
 e2e/             roteiro de aceite (Playwright)
-docs/            decisoes.md (decisões tomadas) e ideias.md (fora do escopo)
+docs/            screenshot.png e ideias.md (fora do escopo)
 ```
 
 ## Dados e backup
