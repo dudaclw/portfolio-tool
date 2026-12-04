@@ -18,6 +18,22 @@ export default function LayoutRaiz({ children }: { children: ReactNode }) {
         >
           Ir para o conteúdo
         </a>
+        {process.env.MODO_DEMO === '1' && (
+          <div
+            role="note"
+            className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-sm text-amber-900"
+          >
+            Demonstração com dados fictícios. &ldquo;Hoje&rdquo; é 09/10/2026, e o que você mudar
+            volta ao exemplo depois de algumas horas.{' '}
+            <a
+              className="font-medium underline"
+              href="https://github.com/dudaclw/portfolio-tool"
+              rel="noreferrer"
+            >
+              Ver o código
+            </a>
+          </div>
+        )}
         <header className="border-b border-slate-200 bg-white">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3">
             <span className="text-base font-semibold">Portfólio de projetos ágeis</span>

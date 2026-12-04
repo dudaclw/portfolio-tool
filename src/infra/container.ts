@@ -45,6 +45,7 @@ import {
 } from './comum/repositorios';
 import { BancoEmMemoria } from './memoria/banco-em-memoria';
 import { criarDataLocal, criarRelogio } from './relogio';
+import { montarDadosDeExemplo } from './seed/dados-de-exemplo';
 
 /**
  * Único lugar que sabe qual armazenamento concreto está em uso. Trocar o modo de armazenamento
@@ -175,16 +176,55 @@ export function caminhoPadraoDosDados(
   return outro ? resolve(outro) : join(process.cwd(), 'data', 'dados.json');
 }
 
+/** Instante usado como "hoje" no modo demonstração: é a data dos números do roteiro de aceite. */
+export const AGORA_DA_DEMONSTRACAO = '2026-10-09T15:00:00Z';
+
+/** No modo demonstração, os dados voltam ao exemplo depois deste tempo. */
+export const VALIDADE_DA_DEMONSTRACAO_MS = 6 * 60 * 60 * 1000;
+
+export function modoDemonstracao(
+  ambiente: Record<string, string | undefined> = process.env,
+): boolean {
+  return ambiente.MODO_DEMO?.trim() === '1';
+}
+
+/**
+ * Opções do container do processo. No modo demonstração (MODO_DEMO=1, usado na versão publicada),
+ * os dados de exemplo ficam em memória, nada é gravado em disco e "hoje" fica fixo na data do
+ * roteiro de aceite (a menos que RELOGIO_FIXO diga outra). Fora dele, o app usa o arquivo JSON.
+ */
+export function opcoesDoAmbiente(
+  ambiente: Record<string, string | undefined> = process.env,
+): OpcoesDoContainer {
+  if (!modoDemonstracao(ambiente)) {
+    return { armazenamento: { tipo: 'arquivo', caminho: caminhoPadraoDosDados(ambiente) } };
+  }
+  return {
+    armazenamento: { tipo: 'memoria', dados: montarDadosDeExemplo(randomUUID) },
+    relogio: criarRelogio({
+      ...ambiente,
+      RELOGIO_FIXO: ambiente.RELOGIO_FIXO?.trim() || AGORA_DA_DEMONSTRACAO,
+    }),
+  };
+}
+
 // Uma única instância por processo: o cache em memória do arquivo precisa ser compartilhado por
 // todas as rotas e sobreviver ao recarregamento a quente do Next.js em desenvolvimento.
 const CHAVE_GLOBAL = Symbol.for('portfolio-report.container');
-type ComContainer = typeof globalThis & { [CHAVE_GLOBAL]?: Container };
+type ComContainer = typeof globalThis & {
+  [CHAVE_GLOBAL]?: Container;
+  [CHAVE_CRIADO_EM]?: number;
+};
+const CHAVE_CRIADO_EM = Symbol.for('portfolio-report.container-criado-em');
 
 export function obterContainer(): Container {
   const global = globalThis as ComContainer;
-  global[CHAVE_GLOBAL] ??= criarContainer({
-    armazenamento: { tipo: 'arquivo', caminho: caminhoPadraoDosDados() },
-  });
+  const expirou =
+    modoDemonstracao() && Date.now() - (global[CHAVE_CRIADO_EM] ?? 0) > VALIDADE_DA_DEMONSTRACAO_MS;
+  if (!global[CHAVE_GLOBAL] || expirou) {
+    global[CHAVE_GLOBAL] = criarContainer(opcoesDoAmbiente());
+    global[CHAVE_CRIADO_EM] = Date.now();
+  }
   return global[CHAVE_GLOBAL];
 }
 
