@@ -6,6 +6,9 @@ App local para gerir projetos com backlog, sprints, capacidade da equipe e métr
 velocity). Roda inteiro no seu computador, sem login, sem contas e sem chamadas de rede em tempo de
 execução. Escopo, regras de negócio e marcos: [agent.md](agent.md).
 
+**🔗 Demonstração online: [portfolio-tool-beige.vercel.app](https://portfolio-tool-beige.vercel.app)**
+(dados fictícios, com "hoje" fixo em 09/10/2026)
+
 ![Métricas de um projeto: progresso e burndown da sprint](docs/screenshot.png)
 
 ## Stack
@@ -30,7 +33,8 @@ Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · Recharts · Zod · Vit
 
 Com `MODO_DEMO=1`, o app sobe com os dados de exemplo em memória, sem gravar nada em disco, e com
 "hoje" fixo em 09/10/2026, a data do roteiro de aceite. O que for alterado volta ao exemplo depois
-de algumas horas. É assim que a versão publicada roda. Sem a variável, o app continua 100% local.
+de algumas horas. É assim que roda a
+[versão publicada](https://portfolio-tool-beige.vercel.app). Sem a variável, o app continua 100% local.
 
 ```bash
 MODO_DEMO=1 npm run dev
