@@ -211,6 +211,41 @@ describe('calcularBurndown: reconstrução do estado', () => {
   });
 });
 
+describe('calcularBurndown: fuso de quem usa o app', () => {
+  // Concluído às 22h de Brasília do dia 3 (01h UTC do dia 4).
+  const itens = [naSprint('a', 5, DIAS[0]!), naSprint('b', 3, DIAS[0]!)];
+  const historico: HistoricoEstado[] = [
+    { itemId: 'a', de: 'em_revisao', para: 'concluido', em: '2026-10-08T01:00:00Z' },
+  ];
+  // Fuso fixo de UTC−3, sem Date: a hora UTC abaixo de 3 ainda é o dia anterior.
+  const DIA_ANTERIOR: Record<string, string> = { '2026-10-08': '2026-10-07' };
+  const brasilia = (instante: string) => {
+    const data = instante.slice(0, 10);
+    return Number(instante.slice(11, 13)) < 3 ? (DIA_ANTERIOR[data] ?? data) : data;
+  };
+
+  it('sem fuso, a conclusão cai no dia seguinte (UTC)', () => {
+    const pontos = calcularBurndown({
+      sprint: sprint(itens),
+      historico,
+      feriados: [],
+      hoje: DIAS[3]!,
+    });
+    expect(restantes(pontos).slice(0, 4)).toEqual([8, 8, 8, 3]);
+  });
+
+  it('com o fuso de Brasília, a conclusão conta no dia em que aconteceu', () => {
+    const pontos = calcularBurndown({
+      sprint: sprint(itens),
+      historico,
+      feriados: [],
+      hoje: DIAS[3]!,
+      paraData: brasilia,
+    });
+    expect(restantes(pontos).slice(0, 4)).toEqual([8, 8, 3, 3]);
+  });
+});
+
 describe('dados de exemplo: sprint 2 em 09/10/2026', () => {
   it('escopo 21 e restante 13 (5 e 3 concluídos em 01/10 e 06/10)', () => {
     const itens = [

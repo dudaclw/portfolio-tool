@@ -1,6 +1,6 @@
 import type { HistoricoEstado } from '@/dominio/backlog/item-backlog';
 import type { Relogio } from '@/dominio/compartilhado/relogio';
-import { hoje } from '@/dominio/compartilhado/relogio';
+import { hoje, type DataLocal } from '@/dominio/compartilhado/relogio';
 import type { Data } from '@/dominio/compartilhado/tipos';
 import { calcularBurndown, type PontoDoBurndown } from '@/dominio/metricas/burndown';
 import { calcularProgresso, type ProgressoDoProjeto } from '@/dominio/metricas/progresso';
@@ -29,6 +29,8 @@ export interface DependenciasDeMetricas {
   pessoas: RepositorioPessoas;
   alocacoes: RepositorioAlocacoes;
   agora: Relogio;
+  /** Data de calendário no fuso de quem usa o app. Padrão: data UTC. */
+  paraData?: DataLocal;
 }
 
 export interface BurndownDaSprint {
@@ -84,6 +86,7 @@ export function criarCasosDeUsoDeMetricas({
   pessoas,
   alocacoes,
   agora,
+  paraData,
 }: DependenciasDeMetricas) {
   async function projeto(id: string) {
     const encontrado = await projetos.obter(id);
@@ -107,7 +110,8 @@ export function criarCasosDeUsoDeMetricas({
         sprint,
         historico: registros,
         feriados: await datasDeFeriado(),
-        hoje: hoje(agora),
+        hoje: hoje(agora, paraData),
+        paraData,
       });
       const ultimoReal = dias.filter((ponto) => ponto.restante !== null).at(-1);
       return {
@@ -139,7 +143,7 @@ export function criarCasosDeUsoDeMetricas({
 
     /** Visão macro: todos os projetos, para o Painel (lista e linha do tempo). */
     async portfolio(): Promise<Portfolio> {
-      const hojeData = hoje(agora);
+      const hojeData = hoje(agora, paraData);
       const datas = await datasDeFeriado();
       const todasAsPessoas = await pessoas.listar();
       const todasAsAlocacoes = await alocacoes.listar();

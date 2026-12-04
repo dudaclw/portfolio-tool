@@ -1,4 +1,4 @@
-import { hoje, type Relogio } from '@/dominio/compartilhado/relogio';
+import { hoje, type DataLocal, type Relogio } from '@/dominio/compartilhado/relogio';
 import type { Data } from '@/dominio/compartilhado/tipos';
 import type { Projeto } from '@/dominio/projetos/projeto';
 import { diasUteisRestantes, inicioPadraoDaSprint } from '@/dominio/sprints/calendario';
@@ -36,6 +36,8 @@ export interface DependenciasDeSprints {
   feriados: RepositorioFeriados;
   transacao: Transacao;
   agora: Relogio;
+  /** Data de calendário no fuso de quem usa o app. Padrão: data UTC. */
+  paraData?: DataLocal;
   gerarId: () => string;
 }
 
@@ -63,6 +65,7 @@ export function criarCasosDeUsoDeSprints({
   feriados,
   transacao,
   agora,
+  paraData,
   gerarId,
 }: DependenciasDeSprints) {
   async function projeto(id: string): Promise<Projeto> {
@@ -89,7 +92,7 @@ export function criarCasosDeUsoDeSprints({
       const datas = (await feriados.listar()).map((feriado) => feriado.data);
       return {
         ...encontrada,
-        diasUteisRestantes: diasUteisRestantes(encontrada, hoje(agora), datas),
+        diasUteisRestantes: diasUteisRestantes(encontrada, hoje(agora, paraData), datas),
       };
     },
 

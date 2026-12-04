@@ -1,6 +1,6 @@
 import type { EstadoItem, HistoricoEstado } from '../backlog/item-backlog';
 import { compararDatas, diasUteis } from '../compartilhado/datas';
-import { dataDoInstante } from '../compartilhado/relogio';
+import { dataDoInstante, type DataLocal } from '../compartilhado/relogio';
 import type { Data } from '../compartilhado/tipos';
 import type { Sprint } from '../sprints/sprint';
 
@@ -21,6 +21,8 @@ export interface EntradaDoBurndown {
   historico: readonly HistoricoEstado[];
   feriados: Iterable<Data>;
   hoje: Data;
+  /** Data de calendário de um instante do histórico. Padrão: data UTC. */
+  paraData?: DataLocal;
 }
 
 const arredondar = (valor: number) => Math.round(valor * 100) / 100;
@@ -40,6 +42,7 @@ export function calcularBurndown({
   historico,
   feriados,
   hoje,
+  paraData = dataDoInstante,
 }: EntradaDoBurndown): PontoDoBurndown[] {
   const dias = diasUteis(sprint.inicio, sprint.fim, feriados);
   if (dias.length === 0) return [];
@@ -67,14 +70,14 @@ export function calcularBurndown({
   const estadoAoFimDe = (itemId: string, dia: Data): EstadoItem | null => {
     let estado: EstadoItem | null = null;
     for (const registro of porItem.get(itemId) ?? []) {
-      if (compararDatas(dataDoInstante(registro.em), dia) > 0) break;
+      if (compararDatas(paraData(registro.em), dia) > 0) break;
       estado = registro.para;
     }
     return estado;
   };
 
   const escopoEm = (dia: Data) =>
-    sprint.itens.filter((item) => compararDatas(dataDoInstante(item.adicionadoEm), dia) <= 0);
+    sprint.itens.filter((item) => compararDatas(paraData(item.adicionadoEm), dia) <= 0);
 
   const escopoInicial = escopoEm(dias[0]!).reduce(
     (soma, item) => soma + item.estimativaPlanejada,

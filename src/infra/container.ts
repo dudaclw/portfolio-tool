@@ -20,7 +20,7 @@ import {
   criarCasosDeUsoDeRecursos,
   type CasosDeUsoDeRecursos,
 } from '@/aplicacao/recursos/casos-de-uso';
-import type { Relogio } from '@/dominio/compartilhado/relogio';
+import type { DataLocal, Relogio } from '@/dominio/compartilhado/relogio';
 import type { Projeto } from '@/dominio/projetos/projeto';
 import type { Alocacao, Ausencia, Pessoa } from '@/dominio/recursos/recursos';
 import type {
@@ -44,7 +44,7 @@ import {
   RepositorioDeSprints,
 } from './comum/repositorios';
 import { BancoEmMemoria } from './memoria/banco-em-memoria';
-import { criarRelogio } from './relogio';
+import { criarDataLocal, criarRelogio } from './relogio';
 
 /**
  * Único lugar que sabe qual armazenamento concreto está em uso. Trocar o modo de armazenamento
@@ -57,11 +57,14 @@ export type Armazenamento =
 export interface OpcoesDoContainer {
   armazenamento: Armazenamento;
   relogio?: Relogio;
+  /** Data de calendário de um instante. Padrão: fuso de FUSO_HORARIO (Brasília se vazio). */
+  paraData?: DataLocal;
   gerarId?: () => string;
 }
 
 export interface Container {
   agora: Relogio;
+  paraData: DataLocal;
   transacao: Transacao;
   repositorios: {
     projetos: Repositorio<Projeto>;
@@ -88,6 +91,7 @@ export function criarContainer(opcoes: OpcoesDoContainer): Container {
       ? new BancoEmArquivo(opcoes.armazenamento.caminho)
       : new BancoEmMemoria(opcoes.armazenamento.dados);
   const agora = opcoes.relogio ?? criarRelogio();
+  const paraData = opcoes.paraData ?? criarDataLocal();
   const gerarId = opcoes.gerarId ?? randomUUID;
 
   const repositorios = {
@@ -103,6 +107,7 @@ export function criarContainer(opcoes: OpcoesDoContainer): Container {
 
   return {
     agora,
+    paraData,
     transacao: banco,
     repositorios,
     projetos: criarCasosDeUsoDeProjetos({
@@ -128,6 +133,7 @@ export function criarContainer(opcoes: OpcoesDoContainer): Container {
       feriados: repositorios.feriados,
       transacao: banco,
       agora,
+      paraData,
       gerarId,
     }),
     metricas: criarCasosDeUsoDeMetricas({
@@ -139,6 +145,7 @@ export function criarContainer(opcoes: OpcoesDoContainer): Container {
       pessoas: repositorios.pessoas,
       alocacoes: repositorios.alocacoes,
       agora,
+      paraData,
     }),
     recursos: criarCasosDeUsoDeRecursos({
       pessoas: repositorios.pessoas,
@@ -150,6 +157,7 @@ export function criarContainer(opcoes: OpcoesDoContainer): Container {
       itens: repositorios.itens,
       transacao: banco,
       agora,
+      paraData,
       gerarId,
     }),
     banco,

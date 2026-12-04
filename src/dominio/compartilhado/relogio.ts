@@ -15,7 +15,13 @@ export function dataDoInstante(instante: Instante): Data {
   return instante.slice(0, 10);
 }
 
-/** "Hoje" segundo o relógio injetado. */
-export function hoje(agora: Relogio): Data {
-  return dataDoInstante(agora());
+/**
+ * Converte um instante na data de calendário de quem usa o app (o fuso fica em infra).
+ * Sem injeção, vale a data UTC (`dataDoInstante`), que é o que os testes do domínio usam.
+ */
+export type DataLocal = (instante: Instante) => Data;
+
+/** "Hoje" segundo o relógio injetado, na data de calendário de `paraData`. */
+export function hoje(agora: Relogio, paraData: DataLocal = dataDoInstante): Data {
+  return paraData(agora());
 }

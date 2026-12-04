@@ -6,7 +6,7 @@ import {
   segundaDaSemana,
   somarDias,
 } from '@/dominio/compartilhado/datas';
-import { hoje, type Relogio } from '@/dominio/compartilhado/relogio';
+import { hoje, type DataLocal, type Relogio } from '@/dominio/compartilhado/relogio';
 import type { Data } from '@/dominio/compartilhado/tipos';
 import {
   criarAlocacao,
@@ -52,6 +52,8 @@ export interface DependenciasDeRecursos {
   itens: RepositorioItens;
   transacao: Transacao;
   agora: Relogio;
+  /** Data de calendário no fuso de quem usa o app. Padrão: data UTC. */
+  paraData?: DataLocal;
   gerarId: () => string;
 }
 
@@ -85,6 +87,7 @@ export function criarCasosDeUsoDeRecursos({
   itens,
   transacao,
   agora,
+  paraData,
   gerarId,
 }: DependenciasDeRecursos) {
   async function pessoa(id: string): Promise<Pessoa> {
@@ -259,7 +262,7 @@ export function criarCasosDeUsoDeRecursos({
         new ErroDeValidacao([{ campo, mensagem: 'Data inválida. Use AAAA-MM-DD.' }]);
       if (janela.de !== undefined && !ehDataValida(janela.de)) throw dataInvalida('de');
       if (janela.ate !== undefined && !ehDataValida(janela.ate)) throw dataInvalida('ate');
-      const de = janela.de ?? segundaDaSemana(hoje(agora));
+      const de = janela.de ?? segundaDaSemana(hoje(agora, paraData));
       const ate = janela.ate ?? somarDias(de, SEMANAS_PADRAO * 7 - 1);
       if (compararDatas(ate, de) < 0) {
         throw new ErroDeValidacao([
