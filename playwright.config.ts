@@ -12,7 +12,9 @@ export default defineConfig({
   testMatch: '**/*.spec.ts',
   fullyParallel: false,
   workers: 1,
-  retries: 0,
+  // Na CI, uma nova tentativa: o roteiro já falhou uma vez localmente no passo 3, logo depois de
+  // um build do zero, e passou nas execuções seguintes (decisão 62).
+  retries: process.env.CI ? 1 : 0,
   timeout: 240_000,
   expect: { timeout: 15_000 },
   reporter: [['list']],
